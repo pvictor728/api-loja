@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import java.math.BigDecimal;
 
 @Entity
 public class Vendedor {
@@ -14,6 +15,7 @@ public class Vendedor {
 
     private String cnpj;
     private String nome;
+    private BigDecimal saldo;
 
     protected Vendedor() {
         // exigido pelo JPA
@@ -21,11 +23,16 @@ public class Vendedor {
 
     public Vendedor(String cnpj, String nome) {
         this.cnpj = cnpj;
+        this.saldo = BigDecimal.ZERO;
         this.nome = nome;
     }
 
     public void atualizar(String nome) {
         this.nome = nome;
+    }
+
+    public void creditar(BigDecimal valor) {
+        saldo = saldo.add(valor);
     }
 
     public String getCnpj() {
@@ -34,5 +41,9 @@ public class Vendedor {
 
     public String getNome() {
         return nome;
+    }
+
+    public BigDecimal getSaldo() {
+        return saldo;
     }
 }

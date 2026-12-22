@@ -1,5 +1,6 @@
 package io.github.pvictor728.loja.produto;
 
+import io.github.pvictor728.loja.compra.CompraRepository;
 import io.github.pvictor728.loja.erro.ConflitoException;
 import io.github.pvictor728.loja.erro.NaoEncontradoException;
 import io.github.pvictor728.loja.vendedor.Vendedor;
@@ -15,10 +16,13 @@ public class ProdutoService {
 
     private final ProdutoRepository repository;
     private final VendedorService vendedorService;
+    private final CompraRepository compraRepository;
 
-    public ProdutoService(ProdutoRepository repository, VendedorService vendedorService) {
+    public ProdutoService(
+            ProdutoRepository repository, VendedorService vendedorService, CompraRepository compraRepository) {
         this.repository = repository;
         this.vendedorService = vendedorService;
+        this.compraRepository = compraRepository;
     }
 
     public List<ProdutoResposta> listar() {
@@ -53,10 +57,14 @@ public class ProdutoService {
 
     @Transactional
     public void remover(String codigo) {
-        repository.delete(obter(codigo));
+        Produto produto = obter(codigo);
+        if (compraRepository.existsByItensProduto(produto)) {
+            throw new ConflitoException("Produto com vendas não pode ser removido");
+        }
+        repository.delete(produto);
     }
 
-    private Produto obter(String codigo) {
+    public Produto obter(String codigo) {
         return repository.findByCodigo(codigo)
                 .orElseThrow(() -> new NaoEncontradoException("Produto " + codigo + " não encontrado"));
     }
