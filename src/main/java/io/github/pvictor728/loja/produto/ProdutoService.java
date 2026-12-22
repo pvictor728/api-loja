@@ -25,8 +25,10 @@ public class ProdutoService {
         this.compraRepository = compraRepository;
     }
 
-    public List<ProdutoResposta> listar() {
-        return repository.findAll(Sort.by("nome")).stream().map(ProdutoResposta::de).toList();
+    public List<ProdutoResposta> listar(String nome) {
+        return repository.findByNomeContainingIgnoreCase(nome, Sort.by("nome")).stream()
+                .map(ProdutoResposta::de)
+                .toList();
     }
 
     public List<ProdutoResposta> listarPorVendedor(String cnpj) {

@@ -12,9 +12,8 @@ import org.springframework.data.repository.query.Param;
 public interface ProdutoRepository extends JpaRepository<Produto, Long> {
 
     // Carrega o vendedor junto para evitar N+1.
-    @Override
     @EntityGraph(attributePaths = "vendedor")
-    List<Produto> findAll(Sort sort);
+    List<Produto> findByNomeContainingIgnoreCase(String nome, Sort sort);
 
     @EntityGraph(attributePaths = "vendedor")
     Optional<Produto> findByCodigo(String codigo);

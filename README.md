@@ -27,7 +27,7 @@ Testes (usam um banco temporário no Docker):
 
 | Método | Rota | Descrição |
 |---|---|---|
-| GET | `/produtos` | Lista os produtos |
+| GET | `/produtos?nome=cafe` | Lista os produtos; `nome` é opcional e filtra por parte do nome |
 | GET | `/produtos/{codigo}` | Busca um produto |
 | POST | `/produtos` | Cadastra um produto |
 | PUT | `/produtos/{codigo}` | Altera nome, preço e vendedor |

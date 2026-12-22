@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import io.github.pvictor728.loja.vendedor.Vendedor;
 import io.github.pvictor728.loja.vendedor.VendedorRepository;
 import java.math.BigDecimal;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -95,6 +96,23 @@ class ProdutoApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].codigo").value("ACUCAR-01"));
+    }
+
+    @Test
+    void buscaProdutosPorParteDoNome() throws Exception {
+        repository.save(new Produto("ACUCAR-01", "Açúcar 1 kg", new BigDecimal("5.00"), loja));
+
+        for (String busca : List.of("caf", "CAFÉ", "500")) {
+            mvc.perform(get("/produtos").param("nome", busca))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(1))
+                    .andExpect(jsonPath("$[0].codigo").value("CAFE-01"));
+        }
+        for (String busca : List.of("arroz", "%")) {
+            mvc.perform(get("/produtos").param("nome", busca))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(0));
+        }
     }
 
     @Test
