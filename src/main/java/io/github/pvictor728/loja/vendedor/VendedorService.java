@@ -2,6 +2,7 @@ package io.github.pvictor728.loja.vendedor;
 
 import io.github.pvictor728.loja.erro.ConflitoException;
 import io.github.pvictor728.loja.erro.NaoEncontradoException;
+import io.github.pvictor728.loja.produto.ProdutoRepository;
 import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -12,9 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class VendedorService {
 
     private final VendedorRepository repository;
+    private final ProdutoRepository produtoRepository;
 
-    public VendedorService(VendedorRepository repository) {
+    public VendedorService(VendedorRepository repository, ProdutoRepository produtoRepository) {
         this.repository = repository;
+        this.produtoRepository = produtoRepository;
     }
 
     public List<VendedorResposta> listar() {
@@ -28,7 +31,7 @@ public class VendedorService {
     @Transactional
     public VendedorResposta cadastrar(NovoVendedor dados) {
         if (repository.existsByCnpj(dados.cnpj())) {
-            throw new ConflitoException("Já existe um vendedor com o CNPJ " + dados.cnpj());
+            throw new ConflitoException("CNPJ " + dados.cnpj() + " já cadastrado");
         }
         Vendedor vendedor = new Vendedor(dados.cnpj(), dados.nome());
         return VendedorResposta.de(repository.save(vendedor));
@@ -43,11 +46,15 @@ public class VendedorService {
 
     @Transactional
     public void remover(String cnpj) {
-        repository.delete(obter(cnpj));
+        Vendedor vendedor = obter(cnpj);
+        if (produtoRepository.existsByVendedor(vendedor)) {
+            throw new ConflitoException("Vendedor com produtos não pode ser removido");
+        }
+        repository.delete(vendedor);
     }
 
-    private Vendedor obter(String cnpj) {
+    public Vendedor obter(String cnpj) {
         return repository.findByCnpj(cnpj)
-                .orElseThrow(() -> new NaoEncontradoException("Não há vendedor com o CNPJ " + cnpj));
+                .orElseThrow(() -> new NaoEncontradoException("Vendedor " + cnpj + " não encontrado"));
     }
 }

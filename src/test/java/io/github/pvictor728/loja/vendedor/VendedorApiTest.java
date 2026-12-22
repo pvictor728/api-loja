@@ -8,6 +8,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import io.github.pvictor728.loja.produto.Produto;
+import io.github.pvictor728.loja.produto.ProdutoRepository;
+import java.math.BigDecimal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +23,6 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Mesmo estilo do ProdutoApiTest. Os CNPJs são fictícios. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
@@ -36,10 +38,16 @@ class VendedorApiTest {
     @Autowired
     VendedorRepository repository;
 
+    @Autowired
+    ProdutoRepository produtoRepository;
+
+    Vendedor loja;
+
     @BeforeEach
     void prepararBanco() {
+        produtoRepository.deleteAll();
         repository.deleteAll();
-        repository.save(new Vendedor("00000000000100", "Loja do Centro"));
+        loja = repository.save(new Vendedor("00000000000100", "Loja do Centro"));
     }
 
     @Test
@@ -99,5 +107,39 @@ class VendedorApiTest {
     void removeVendedor() throws Exception {
         mvc.perform(delete("/vendedores/00000000000100")).andExpect(status().isNoContent());
         mvc.perform(get("/vendedores/00000000000100")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void naoRemoveVendedorComProdutos() throws Exception {
+        produtoRepository.save(new Produto("CAFE-01", "Café 500 g", new BigDecimal("18.90"), loja));
+
+        mvc.perform(delete("/vendedores/00000000000100"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail")
+                        .value("Vendedor com produtos não pode ser removido"));
+        mvc.perform(get("/vendedores/00000000000100")).andExpect(status().isOk());
+    }
+
+    @Test
+    void listaSoOsProdutosDoVendedor() throws Exception {
+        Vendedor outra = repository.save(new Vendedor("00000000000200", "Loja da Praia"));
+        produtoRepository.save(new Produto("CAFE-01", "Café 500 g", new BigDecimal("18.90"), loja));
+        produtoRepository.save(new Produto("ACUCAR-01", "Açúcar 1 kg", new BigDecimal("5.00"), loja));
+        produtoRepository.save(new Produto("BOLA-01", "Bola", new BigDecimal("30.00"), outra));
+
+        mvc.perform(get("/vendedores/00000000000100/produtos"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].codigo").value("ACUCAR-01"))
+                .andExpect(jsonPath("$[1].codigo").value("CAFE-01"))
+                .andExpect(jsonPath("$[1].nomeVendedor").value("Loja do Centro"));
+    }
+
+    @Test
+    void listaVaziaOuVendedorInexistente() throws Exception {
+        mvc.perform(get("/vendedores/00000000000100/produtos"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get("/vendedores/99999999999999/produtos")).andExpect(status().isNotFound());
     }
 }

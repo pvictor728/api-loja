@@ -1,5 +1,7 @@
 package io.github.pvictor728.loja.vendedor;
 
+import io.github.pvictor728.loja.produto.ProdutoResposta;
+import io.github.pvictor728.loja.produto.ProdutoService;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -20,9 +22,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class VendedorController {
 
     private final VendedorService service;
+    private final ProdutoService produtoService;
 
-    public VendedorController(VendedorService service) {
+    public VendedorController(VendedorService service, ProdutoService produtoService) {
         this.service = service;
+        this.produtoService = produtoService;
     }
 
     @GetMapping
@@ -33,6 +37,11 @@ public class VendedorController {
     @GetMapping("/{cnpj}")
     public VendedorResposta buscar(@PathVariable String cnpj) {
         return service.buscar(cnpj);
+    }
+
+    @GetMapping("/{cnpj}/produtos")
+    public List<ProdutoResposta> listarProdutos(@PathVariable String cnpj) {
+        return produtoService.listarPorVendedor(cnpj);
     }
 
     @PostMapping

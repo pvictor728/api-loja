@@ -9,7 +9,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/** Transforma exceções em respostas HTTP com mensagem clara, no formato ProblemDetail (RFC 9457). */
 @RestControllerAdvice
 public class TratadorDeErros {
 
@@ -23,10 +22,10 @@ public class TratadorDeErros {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 
-    /** Dois cadastros simultâneos com o mesmo código: o UNIQUE do banco barra o segundo. */
+    // Cobre cadastros simultâneos, que passam pela verificação do service.
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail violacaoNoBanco(DataIntegrityViolationException e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Os dados entram em conflito com um registro existente");
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Conflito com um registro existente");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -34,7 +33,7 @@ public class TratadorDeErros {
         Map<String, String> campos = new TreeMap<>();
         e.getBindingResult().getFieldErrors()
                 .forEach(erro -> campos.merge(erro.getField(), erro.getDefaultMessage(), (a, b) -> a + "; " + b));
-        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Há campos inválidos");
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Dados inválidos");
         problema.setProperty("campos", campos);
         return problema;
     }

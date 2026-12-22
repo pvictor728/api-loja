@@ -1,39 +1,46 @@
-# API de loja
+# api-loja
 
-API REST para uma loja, feita com Java 21, Spring Boot e PostgreSQL. É a evolução do
-[Market-place](https://github.com/pvictor728/Market-place), projeto da disciplina de Linguagem de
-Programação II que guardava os dados em memória e tinha interface em JavaFX.
+API REST de uma loja, com cadastro de produtos e vendedores. Projeto pessoal, evolução do
+[Market-place](https://github.com/pvictor728/Market-place), que usava JavaFX e guardava os dados em
+memória.
 
-Projeto pessoal de estudo, em construção. Pronto até agora: cadastro de produtos e de vendedores.
+**Tecnologias:** Java 21, Spring Boot, PostgreSQL, Flyway, Docker, JUnit e Testcontainers.
 
 ## Como rodar
 
-Você precisa do JDK 21 e do Docker.
+Requer JDK 21 e Docker. No Windows, use `.\mvnw.cmd` no lugar de `./mvnw`.
 
 ```
-docker compose up -d      # sobe o PostgreSQL
-./mvnw spring-boot:run    # sobe a API em http://localhost:8080 (no Windows: .\mvnw.cmd)
+docker compose up -d
+./mvnw spring-boot:run
 ```
 
-Para rodar os testes, que criam um banco temporário no Docker: `./mvnw test`
+A API fica em http://localhost:8080.
+
+Testes (usam um banco temporário no Docker):
+
+```
+./mvnw test
+```
 
 ## Rotas
 
-| Método | Rota | O que faz |
+| Método | Rota | Descrição |
 |---|---|---|
 | GET | `/produtos` | Lista os produtos |
 | GET | `/produtos/{codigo}` | Busca um produto |
 | POST | `/produtos` | Cadastra um produto |
-| PUT | `/produtos/{codigo}` | Altera nome e preço |
+| PUT | `/produtos/{codigo}` | Altera nome, preço e vendedor |
 | DELETE | `/produtos/{codigo}` | Remove um produto |
 | GET | `/vendedores` | Lista os vendedores |
 | GET | `/vendedores/{cnpj}` | Busca um vendedor |
+| GET | `/vendedores/{cnpj}/produtos` | Lista os produtos de um vendedor |
 | POST | `/vendedores` | Cadastra um vendedor |
 | PUT | `/vendedores/{cnpj}` | Altera o nome |
-| DELETE | `/vendedores/{cnpj}` | Remove um vendedor |
+| DELETE | `/vendedores/{cnpj}` | Remove um vendedor sem produtos |
 
-Exemplo de corpo para o POST de produtos:
+O produto precisa de um vendedor já cadastrado. Exemplo de `POST /produtos`:
 
 ```json
-{ "codigo": "CAFE-01", "nome": "Café 500 g", "preco": 18.90 }
+{ "codigo": "CAFE-01", "nome": "Café 500 g", "preco": 18.90, "cnpjVendedor": "00000000000100" }
 ```
