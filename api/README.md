@@ -1,15 +1,13 @@
-# api-loja
+# API
 
-API REST de uma loja, com produtos, vendedores, compradores e compras. Projeto pessoal, evolução do
-[Market-place](https://github.com/pvictor728/Market-place), que usava JavaFX e guardava os dados em
-memória.
+API REST da [Loja](https://github.com/pvictor728/loja), com produtos, vendedores, compradores e compras.
 
 **Tecnologias:** Java 21, Spring Boot, Spring Security (JWT), PostgreSQL, Flyway, Docker, JUnit e
 Testcontainers.
 
 ## Como rodar
 
-Requer JDK 21 e Docker. No Windows, use `.\mvnw.cmd` no lugar de `./mvnw`.
+Requer JDK 21 e Docker. Rode os comandos dentro de `api`. No Windows, use `.\mvnw.cmd` no lugar de `./mvnw`.
 
 Copie `.env.example` para `.env` e preencha o segredo do token e os dados do administrador. A API não sobe sem
 eles.
