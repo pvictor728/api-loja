@@ -1,0 +1,41 @@
+@let atual = estado();
+
+<h1>Produtos</h1>
+
+<form role="search" (submit)="$event.preventDefault()">
+  <label for="busca">Buscar por nome</label>
+  <input #campo id="busca" type="search" autocomplete="off" (input)="buscar(campo.value)" />
+</form>
+
+<p class="aviso" role="status">
+  @if (atual.situacao === 'carregando') {
+    Carregando produtos…
+  } @else if (atual.situacao === 'pronto' && atual.produtos.length === 0) {
+    @if (atual.nome) {
+      Nenhum produto encontrado para “{{ atual.nome }}”.
+    } @else {
+      Nenhum produto cadastrado.
+    }
+  }
+</p>
+
+@if (atual.situacao === 'erro') {
+  <div class="erro" role="alert">
+    <p>Não foi possível carregar os produtos.</p>
+    <button type="button" (click)="tentarDeNovo()">Tentar de novo</button>
+  </div>
+}
+
+@if (atual.situacao === 'pronto' && atual.produtos.length > 0) {
+  <ul>
+    @for (produto of atual.produtos; track produto.codigo) {
+      <li>
+        <h2>{{ produto.nome }}</h2>
+        @if (produto.nomeVendedor) {
+          <p class="vendedor">Vendido por {{ produto.nomeVendedor }}</p>
+        }
+        <p class="preco">{{ produto.preco | currency: 'BRL' }}</p>
+      </li>
+    }
+  </ul>
+}

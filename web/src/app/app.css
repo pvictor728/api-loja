@@ -1,0 +1,21 @@
+header {
+  padding: 0.875rem max(1rem, calc((100% - 60rem) / 2));
+  background: var(--tinta);
+}
+
+header a {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--etiqueta);
+  text-decoration: none;
+}
+
+header a:focus-visible {
+  outline-color: var(--etiqueta);
+}
+
+main {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}

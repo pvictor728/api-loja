@@ -1,0 +1,30 @@
+:root {
+  --tinta: #17302b;
+  --tinta-suave: #4a5f5a;
+  --fundo: #f1f4f2;
+  --papel: #ffffff;
+  --linha: #c9d3cf;
+  --etiqueta: #ffd23f;
+  --foco: #0b6bcb;
+
+  color-scheme: light;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--tinta);
+  background: var(--fundo);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
