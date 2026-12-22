@@ -1,6 +1,7 @@
 package io.github.pvictor728.loja.compra;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -8,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import io.github.pvictor728.loja.ApiTest;
 import io.github.pvictor728.loja.comprador.Comprador;
 import io.github.pvictor728.loja.comprador.CompradorRepository;
 import io.github.pvictor728.loja.produto.Produto;
@@ -28,19 +30,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@Testcontainers
+@ApiTest
+@WithMockUser(roles = "ADMIN")
 class CompraApiTest {
 
     private static final String DOIS_CAFES = "{\"codigoProduto\": \"CAFE-01\", \"quantidade\": 2}";
@@ -209,7 +209,9 @@ class CompraApiTest {
         return mvc.perform(post("/compras").contentType(MediaType.APPLICATION_JSON).content("""
                 {"cpfComprador": "00000000001", "cnpjVendedor": "00000000000100",
                  "formaPagamento": "%s", "vencimentoBoleto": %s, "itens": [%s]}
-                """.formatted(forma, data, itens)));
+                """.formatted(forma, data, itens))
+                .with(jwt().jwt(token -> token.claim("cpf", "00000000001"))
+                        .authorities(new SimpleGrantedAuthority("ROLE_COMPRADOR"))));
     }
 
     private void conferirSaldos(String comprador, String vendedor) {

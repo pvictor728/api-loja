@@ -4,11 +4,15 @@ API REST de uma loja, com produtos, vendedores, compradores e compras. Projeto p
 [Market-place](https://github.com/pvictor728/Market-place), que usava JavaFX e guardava os dados em
 memória.
 
-**Tecnologias:** Java 21, Spring Boot, PostgreSQL, Flyway, Docker, JUnit e Testcontainers.
+**Tecnologias:** Java 21, Spring Boot, Spring Security (JWT), PostgreSQL, Flyway, Docker, JUnit e
+Testcontainers.
 
 ## Como rodar
 
 Requer JDK 21 e Docker. No Windows, use `.\mvnw.cmd` no lugar de `./mvnw`.
+
+Copie `.env.example` para `.env` e preencha o segredo do token e os dados do administrador. A API não sobe sem
+eles.
 
 ```
 docker compose up -d
@@ -25,27 +29,29 @@ Testes (usam um banco temporário no Docker):
 
 ## Rotas
 
-| Método | Rota | Descrição |
-|---|---|---|
-| GET | `/produtos?nome=cafe` | Lista os produtos; `nome` é opcional e filtra por parte do nome |
-| GET | `/produtos/{codigo}` | Busca um produto |
-| POST | `/produtos` | Cadastra um produto |
-| PUT | `/produtos/{codigo}` | Altera nome, preço e vendedor |
-| DELETE | `/produtos/{codigo}` | Remove um produto |
-| GET | `/vendedores` | Lista os vendedores |
-| GET | `/vendedores/{cnpj}` | Busca um vendedor |
-| GET | `/vendedores/{cnpj}/produtos` | Lista os produtos de um vendedor |
-| POST | `/vendedores` | Cadastra um vendedor |
-| PUT | `/vendedores/{cnpj}` | Altera o nome |
-| DELETE | `/vendedores/{cnpj}` | Remove um vendedor sem produtos |
-| GET | `/compradores` | Lista os compradores |
-| GET | `/compradores/{cpf}` | Busca um comprador |
-| GET | `/compradores/{cpf}/compras` | Lista as compras de um comprador |
-| POST | `/compradores` | Cadastra um comprador |
-| PUT | `/compradores/{cpf}` | Altera o nome |
-| DELETE | `/compradores/{cpf}` | Remove um comprador |
-| POST | `/compras` | Registra uma compra |
-| GET | `/compras/{id}` | Busca uma compra |
+| Método | Rota | Descrição | Acesso |
+|---|---|---|---|
+| POST | `/login` | Devolve o token | público |
+| POST | `/usuarios` | Cria o usuário de um comprador | admin |
+| GET | `/produtos?nome=cafe` | Lista os produtos; `nome` é opcional e filtra por parte do nome | público |
+| GET | `/produtos/{codigo}` | Busca um produto | público |
+| POST | `/produtos` | Cadastra um produto | admin |
+| PUT | `/produtos/{codigo}` | Altera nome, preço e vendedor | admin |
+| DELETE | `/produtos/{codigo}` | Remove um produto | admin |
+| GET | `/vendedores` | Lista os vendedores | admin |
+| GET | `/vendedores/{cnpj}` | Busca um vendedor | admin |
+| GET | `/vendedores/{cnpj}/produtos` | Lista os produtos de um vendedor | público |
+| POST | `/vendedores` | Cadastra um vendedor | admin |
+| PUT | `/vendedores/{cnpj}` | Altera o nome | admin |
+| DELETE | `/vendedores/{cnpj}` | Remove um vendedor sem produtos | admin |
+| GET | `/compradores` | Lista os compradores | admin |
+| GET | `/compradores/{cpf}` | Busca um comprador | próprio comprador ou admin |
+| GET | `/compradores/{cpf}/compras` | Lista as compras de um comprador | próprio comprador ou admin |
+| POST | `/compradores` | Cadastra um comprador | admin |
+| PUT | `/compradores/{cpf}` | Altera o nome | admin |
+| DELETE | `/compradores/{cpf}` | Remove um comprador | admin |
+| POST | `/compras` | Registra uma compra | próprio comprador ou admin |
+| GET | `/compras/{id}` | Busca uma compra | próprio comprador ou admin |
 
 O produto precisa de um vendedor já cadastrado. Exemplo de `POST /produtos`:
 
@@ -77,3 +83,14 @@ Exemplo de `POST /compras`:
 A taxa é paga pelo comprador. Todos os itens devem ser do mesmo vendedor. O vencimento só é informado no
 boleto. O pagamento é simulado com o saldo cadastrado; não há integração com banco. Compras no crédito não
 movimentam saldo.
+
+## Autenticação
+
+`POST /login` devolve um token JWT, válido por 1 hora:
+
+```json
+{ "email": "cliente@exemplo.com", "senha": "..." }
+```
+
+Nas rotas protegidas, envie o token no cabeçalho `Authorization: Bearer <token>`. O administrador é criado na
+primeira execução, com os dados do `.env`.

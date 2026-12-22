@@ -7,6 +7,7 @@ import java.net.URI;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -35,11 +36,13 @@ public class CompradorController {
     }
 
     @GetMapping("/{cpf}")
+    @PreAuthorize("@acesso.permitido(#cpf)")
     public CompradorResposta buscar(@PathVariable String cpf) {
         return service.buscar(cpf);
     }
 
     @GetMapping("/{cpf}/compras")
+    @PreAuthorize("@acesso.permitido(#cpf)")
     public List<CompraResposta> listarCompras(@PathVariable String cpf) {
         return compraService.listarPorComprador(cpf);
     }

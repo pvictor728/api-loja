@@ -3,6 +3,7 @@ package io.github.pvictor728.loja.comprador;
 import io.github.pvictor728.loja.compra.CompraRepository;
 import io.github.pvictor728.loja.erro.ConflitoException;
 import io.github.pvictor728.loja.erro.NaoEncontradoException;
+import io.github.pvictor728.loja.usuario.UsuarioRepository;
 import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -14,10 +15,13 @@ public class CompradorService {
 
     private final CompradorRepository repository;
     private final CompraRepository compraRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    public CompradorService(CompradorRepository repository, CompraRepository compraRepository) {
+    public CompradorService(
+            CompradorRepository repository, CompraRepository compraRepository, UsuarioRepository usuarioRepository) {
         this.repository = repository;
         this.compraRepository = compraRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     public List<CompradorResposta> listar() {
@@ -49,6 +53,9 @@ public class CompradorService {
         Comprador comprador = obter(cpf);
         if (compraRepository.existsByComprador(comprador)) {
             throw new ConflitoException("Comprador com compras não pode ser removido");
+        }
+        if (usuarioRepository.existsByComprador(comprador)) {
+            throw new ConflitoException("Comprador com usuário não pode ser removido");
         }
         repository.delete(comprador);
     }
