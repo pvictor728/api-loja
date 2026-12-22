@@ -3,6 +3,7 @@ package io.github.pvictor728.loja.usuario;
 import io.github.pvictor728.loja.comprador.Comprador;
 import io.github.pvictor728.loja.comprador.CompradorService;
 import io.github.pvictor728.loja.erro.ConflitoException;
+import io.github.pvictor728.loja.erro.NaoEncontradoException;
 import io.github.pvictor728.loja.erro.RegraNegocioException;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -28,6 +29,12 @@ public class UsuarioService {
 
     public Optional<Usuario> buscarPorEmail(String email) {
         return repository.findByEmail(normalizar(email));
+    }
+
+    public UsuarioLogado buscarLogado(String email) {
+        return buscarPorEmail(email)
+                .map(UsuarioLogado::de)
+                .orElseThrow(() -> new NaoEncontradoException("Usuário não encontrado"));
     }
 
     @Transactional

@@ -153,7 +153,7 @@ class SegurancaApiTest {
     void exigeLoginNasOutrasRotas() throws Exception {
         for (String rota : List.of(
                 "/compradores", "/compradores/" + BRUNO, "/compradores/" + BRUNO + "/compras", "/compras/1",
-                "/vendedores", "/vendedores/00000000000100", "/rota-que-nao-existe")) {
+                "/vendedores", "/vendedores/00000000000100", "/usuarios/eu", "/rota-que-nao-existe")) {
             mvc.perform(get(rota))
                     .andExpect(status().isUnauthorized())
                     .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
@@ -206,6 +206,23 @@ class SegurancaApiTest {
 
         comprar(bruno, ANA).andExpect(status().isForbidden());
         assertEquals(2, compraRepository.count());
+    }
+
+    @Test
+    void devolveOsDadosDeQuemEntrou() throws Exception {
+        comprar(bruno, BRUNO).andExpect(status().isCreated());
+
+        mvc.perform(com(bruno, get("/usuarios/eu")))
+                .andExpect(status().isOk())
+                .andExpect(content().json("""
+                        {"email": "bruno@teste.local", "papel": "COMPRADOR", "cpf": "00000000001",
+                         "nome": "Bruno Lima", "saldo": 81.10}
+                        """, JsonCompareMode.STRICT));
+        mvc.perform(com(admin, get("/usuarios/eu")))
+                .andExpect(status().isOk())
+                .andExpect(content().json("""
+                        {"email": "admin@teste.local", "papel": "ADMIN", "cpf": null, "nome": null, "saldo": null}
+                        """, JsonCompareMode.STRICT));
     }
 
     @Test

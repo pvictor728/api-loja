@@ -10,4 +10,8 @@ export class ProdutoService {
   listar(nome: string): Observable<Produto[]> {
     return this.http.get<Produto[]>('/api/produtos', { params: nome ? { nome } : {} });
   }
+
+  buscar(codigo: string): Observable<Produto> {
+    return this.http.get<Produto>(`/api/produtos/${encodeURIComponent(codigo)}`);
+  }
 }

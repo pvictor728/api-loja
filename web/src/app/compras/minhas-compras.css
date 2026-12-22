@@ -1,0 +1,35 @@
+ul {
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+}
+
+h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.0625rem;
+}
+
+li p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.detalhe {
+  font-size: 0.875rem;
+  color: var(--tinta-suave);
+}
+
+.total {
+  font-size: 1.25rem;
+  font-weight: 700;
+}

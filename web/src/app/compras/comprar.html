@@ -1,0 +1,108 @@
+@let atual = estado();
+
+@if (compra(); as feita) {
+  <section role="status">
+    <h1>Compra registrada</h1>
+    <dl class="painel">
+      @for (item of feita.itens; track item.codigoProduto) {
+        <dt>{{ item.quantidade }} × {{ item.nomeProduto }}</dt>
+        <dd>{{ item.precoUnitario * item.quantidade | currency: 'BRL' }}</dd>
+      }
+      <dt>Taxa</dt>
+      <dd>{{ feita.taxa | currency: 'BRL' }}</dd>
+      <dt class="total">Total</dt>
+      <dd class="total">{{ feita.total | currency: 'BRL' }}</dd>
+      <dt>Pagamento</dt>
+      <dd>{{ formas[feita.formaPagamento].nome }}</dd>
+      @if (feita.vencimentoBoleto) {
+        <dt>Vencimento</dt>
+        <dd>{{ feita.vencimentoBoleto | date: 'dd/MM/yyyy' }}</dd>
+      }
+      <dt>Status</dt>
+      <dd>{{ status[feita.status] }}</dd>
+    </dl>
+  </section>
+  <p class="links">
+    <a routerLink="/minhas-compras">Ver minhas compras</a>
+    <a routerLink="/">Voltar aos produtos</a>
+  </p>
+} @else if (usuario()?.papel === 'ADMIN') {
+  <h1>Comprar</h1>
+  <p>A conta de administrador não faz compras. Entre com a conta de um comprador.</p>
+  <p class="links"><a routerLink="/">Voltar aos produtos</a></p>
+} @else if (atual.situacao === 'pronto') {
+  @let produto = atual.produto;
+  <h1>{{ produto.nome }}</h1>
+  @if (produto.cnpjVendedor) {
+    <p class="aviso">
+      Vendido por {{ produto.nomeVendedor }}, {{ produto.preco | currency: 'BRL' }} a unidade
+    </p>
+    <form class="formulario" [formGroup]="form" (ngSubmit)="comprar(produto)" novalidate>
+      <div>
+        <label for="quantidade">Quantidade</label>
+        <input
+          id="quantidade"
+          type="number"
+          min="1"
+          step="1"
+          inputmode="numeric"
+          formControlName="quantidade"
+          aria-describedby="erro-quantidade"
+        />
+        <p class="invalido" id="erro-quantidade" role="alert">
+          @if (form.controls.quantidade.touched && form.controls.quantidade.invalid) {
+            Informe um número inteiro a partir de 1.
+          }
+        </p>
+      </div>
+      <fieldset>
+        <legend>Forma de pagamento</legend>
+        @for (opcao of opcoes; track opcao) {
+          <label class="opcao">
+            <input type="radio" [value]="opcao" formControlName="formaPagamento" />
+            <span
+              ><strong>{{ formas[opcao].nome }}</strong> {{ formas[opcao].descricao }}</span
+            >
+          </label>
+        }
+      </fieldset>
+      @if (form.controls.vencimentoBoleto.enabled) {
+        <div>
+          <label for="vencimento">Vencimento do boleto</label>
+          <input
+            id="vencimento"
+            type="date"
+            [min]="hoje"
+            formControlName="vencimentoBoleto"
+            aria-describedby="erro-vencimento"
+          />
+          <p class="invalido" id="erro-vencimento" role="alert">
+            @if (form.controls.vencimentoBoleto.touched && form.controls.vencimentoBoleto.invalid) {
+              Informe uma data a partir de hoje.
+            }
+          </p>
+        </div>
+      }
+      <p class="valor">
+        Produtos: <strong>{{ valorProdutos() | currency: 'BRL' }}</strong>
+        <small>A taxa e o total aparecem na confirmação.</small>
+      </p>
+      @if (erro()) {
+        <p class="erro" role="alert">{{ erro() }}</p>
+      }
+      <button type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Enviando…' : 'Confirmar compra' }}
+      </button>
+    </form>
+  } @else {
+    <p>Este produto ainda não tem vendedor e não pode ser comprado.</p>
+  }
+  <p class="links"><a routerLink="/">Voltar aos produtos</a></p>
+} @else if (atual.situacao === 'erro') {
+  <h1>Comprar</h1>
+  <p class="erro" role="alert">{{ atual.mensagem }}</p>
+  <p class="links"><a routerLink="/">Voltar aos produtos</a></p>
+} @else {
+  <h1>Comprar</h1>
+  <p class="aviso" role="status">Carregando produto…</p>
+}

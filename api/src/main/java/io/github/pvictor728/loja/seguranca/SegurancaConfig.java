@@ -50,6 +50,7 @@ public class SegurancaConfig {
                         .requestMatchers(
                                 HttpMethod.GET, "/produtos", "/produtos/{codigo}", "/vendedores/{cnpj}/produtos")
                         .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/usuarios/eu").authenticated()
                         // Nestas, o controller confere se os dados são do próprio comprador.
                         .requestMatchers(
                                 HttpMethod.GET, "/compradores/{cpf}", "/compradores/{cpf}/compras", "/compras/{id}")

@@ -1,6 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import {
   BehaviorSubject,
   catchError,
@@ -25,7 +26,7 @@ type Estado =
 const CARREGANDO: Estado = { situacao: 'carregando' };
 
 @Component({
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe, RouterLink],
   selector: 'app-lista-produtos',
   styleUrl: './lista-produtos.css',
   templateUrl: './lista-produtos.html',

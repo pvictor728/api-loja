@@ -34,7 +34,17 @@
         @if (produto.nomeVendedor) {
           <p class="vendedor">Vendido por {{ produto.nomeVendedor }}</p>
         }
-        <p class="preco">{{ produto.preco | currency: 'BRL' }}</p>
+        <div class="oferta">
+          <p class="preco">{{ produto.preco | currency: 'BRL' }}</p>
+          @if (produto.cnpjVendedor) {
+            <a
+              class="botao"
+              [routerLink]="['/comprar', produto.codigo]"
+              [attr.aria-label]="'Comprar ' + produto.nome"
+              >Comprar</a
+            >
+          }
+        </div>
       </li>
     }
   </ul>

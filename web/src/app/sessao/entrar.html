@@ -1,0 +1,18 @@
+<h1>Entrar</h1>
+
+<form class="formulario" [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+  <div>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="username" formControlName="email" />
+  </div>
+  <div>
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" formControlName="senha" />
+  </div>
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+  <button type="submit" [disabled]="enviando()">
+    {{ enviando() ? 'Entrando…' : 'Entrar' }}
+  </button>
+</form>

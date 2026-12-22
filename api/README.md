@@ -31,6 +31,7 @@ Testes (usam um banco temporário no Docker):
 |---|---|---|---|
 | POST | `/login` | Devolve o token | público |
 | POST | `/usuarios` | Cria o usuário de um comprador | admin |
+| GET | `/usuarios/eu` | Dados de quem entrou; no comprador, inclui o saldo | qualquer usuário |
 | GET | `/produtos?nome=cafe` | Lista os produtos; `nome` é opcional e filtra por parte do nome | público |
 | GET | `/produtos/{codigo}` | Busca um produto | público |
 | POST | `/produtos` | Cadastra um produto | admin |

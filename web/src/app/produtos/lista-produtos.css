@@ -1,57 +1,6 @@
-h1 {
-  margin: 0 0 1.25rem;
-  font-size: 1.75rem;
-  line-height: 1.2;
-}
-
-label {
-  display: block;
-  margin-bottom: 0.375rem;
-  font-weight: 600;
-}
-
-input {
-  width: 100%;
-  max-width: 28rem;
-  padding: 0.625rem 0.75rem;
-  font: inherit;
-  color: inherit;
-  background: var(--papel);
-  border: 1px solid var(--tinta-suave);
-  border-radius: 4px;
-}
-
-.aviso {
-  margin: 1.5rem 0;
-  color: var(--tinta-suave);
-}
-
-.erro {
-  max-width: 28rem;
-  padding: 1rem;
-  background: var(--papel);
-  border: 1px solid var(--tinta);
-  border-radius: 4px;
-}
-
-.erro p {
-  margin: 0 0 0.75rem;
-}
-
-button {
-  padding: 0.5rem 1rem;
-  font: inherit;
-  font-weight: 600;
-  color: var(--papel);
-  background: var(--tinta);
-  border: 0;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
 ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
   gap: 1rem;
   margin: 0;
   padding: 0;
@@ -81,13 +30,23 @@ h2 {
   color: var(--tinta-suave);
 }
 
-.preco {
+.oferta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.5rem;
   margin: auto -1rem 0;
   padding: 0.5rem 1rem;
+  background: var(--etiqueta);
+}
+
+.preco {
+  margin: 0;
   font-size: 1.5rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  background: var(--etiqueta);
 }
 
 li > :nth-last-child(2) {

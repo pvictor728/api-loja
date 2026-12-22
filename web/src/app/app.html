@@ -1,5 +1,21 @@
 <header>
-  <a routerLink="/">Loja</a>
+  <a class="marca" routerLink="/">Loja</a>
+  <nav aria-label="Conta">
+    @if (usuario(); as atual) {
+      @if (atual.papel === 'COMPRADOR') {
+        <a routerLink="/minhas-compras">Minhas compras</a>
+      }
+      <span>
+        {{ atual.nome ?? atual.email }}
+        @if (atual.saldo !== null) {
+          <strong>Saldo: {{ atual.saldo | currency: 'BRL' }}</strong>
+        }
+      </span>
+      <button type="button" (click)="sair()">Sair</button>
+    } @else {
+      <a routerLink="/entrar">Entrar</a>
+    }
+  </nav>
 </header>
 <main>
   <router-outlet />

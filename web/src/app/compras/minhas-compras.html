@@ -1,0 +1,49 @@
+@let atual = estado();
+
+<h1>Minhas compras</h1>
+
+@if (!cpf) {
+  <p>A conta de administrador não faz compras.</p>
+} @else {
+  <p class="aviso" role="status">
+    @if (atual.situacao === 'carregando') {
+      Carregando compras…
+    } @else if (atual.situacao === 'pronto' && atual.compras.length === 0) {
+      Você ainda não fez compras.
+    }
+  </p>
+}
+
+@if (atual.situacao === 'erro') {
+  <div class="erro" role="alert">
+    <p>Não foi possível carregar as compras.</p>
+    <button type="button" (click)="tentarDeNovo()">Tentar de novo</button>
+  </div>
+}
+
+@if (atual.situacao === 'pronto' && atual.compras.length > 0) {
+  <ul>
+    @for (compra of atual.compras; track compra.id) {
+      <li class="painel">
+        <div>
+          <h2>{{ compra.criadaEm | date: "dd/MM/yyyy 'às' HH:mm" }}</h2>
+          @for (item of compra.itens; track item.codigoProduto) {
+            <p>{{ item.quantidade }} × {{ item.nomeProduto }}</p>
+          }
+          <p class="detalhe">
+            {{ compra.nomeVendedor }}, {{ formas[compra.formaPagamento].nome }}
+            @if (compra.vencimentoBoleto) {
+              com vencimento em {{ compra.vencimentoBoleto | date: 'dd/MM/yyyy' }}
+            }
+          </p>
+        </div>
+        <div class="valores">
+          <p class="total">{{ compra.total | currency: 'BRL' }}</p>
+          <p>{{ status[compra.status] }}</p>
+        </div>
+      </li>
+    }
+  </ul>
+}
+
+<p class="links"><a routerLink="/">Voltar aos produtos</a></p>

@@ -1,16 +1,38 @@
 header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
   padding: 0.875rem max(1rem, calc((100% - 60rem) / 2));
+  color: var(--papel);
   background: var(--tinta);
 }
 
-header a {
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+}
+
+nav a {
+  color: inherit;
+}
+
+.marca {
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--etiqueta);
   text-decoration: none;
 }
 
-header a:focus-visible {
+button {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid currentcolor;
+}
+
+header :focus-visible {
   outline-color: var(--etiqueta);
 }
 

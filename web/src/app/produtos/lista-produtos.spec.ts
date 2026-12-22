@@ -8,6 +8,7 @@ import {
 import localePt from '@angular/common/locales/pt';
 import { LOCALE_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { ListaProdutos } from './lista-produtos';
 import { Produto } from './produto';
 
@@ -39,6 +40,7 @@ describe('ListaProdutos', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: LOCALE_ID, useValue: 'pt-BR' },
       ],
     });
@@ -59,12 +61,13 @@ describe('ListaProdutos', () => {
     responder([ANTIGO, CAFE]);
 
     const itens = [...tela.querySelectorAll('li')].map((li) =>
-      [...li.children].map((linha) => limpar(linha.textContent)),
+      [...li.querySelectorAll('h2, p, a')].map((parte) => limpar(parte.textContent)),
     );
     expect(itens).toEqual([
       ['Achocolatado', 'R$ 7,00'],
-      ['Café 500 g', 'Vendido por Loja do Centro', 'R$ 1.018,90'],
+      ['Café 500 g', 'Vendido por Loja do Centro', 'R$ 1.018,90', 'Comprar'],
     ]);
+    expect(tela.querySelector('li a')?.getAttribute('href')).toBe('/comprar/CAFE-01');
     expect(texto()).not.toContain('Carregando');
   });
 
