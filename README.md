@@ -26,14 +26,3 @@ Com `DEMO=true`, um banco vazio recebe produtos de exemplo e o usuário `cliente
 `CLIENTE_SENHA`.
 
 Para parar: `docker compose stop`. Os dados são mantidos.
-
-## Desenvolvimento
-
-Requer JDK 21, Node.js 24 e Docker para o banco.
-
-```
-docker compose stop api web
-docker compose up -d banco
-```
-
-Depois, inicie a [API](api/README.md#desenvolvimento) e a [interface](web/README.md#desenvolvimento).
