@@ -5,19 +5,17 @@ API REST da [Loja](https://github.com/pvictor728/loja), com produtos, vendedores
 **Tecnologias:** Java 21, Spring Boot, Spring Security (JWT), PostgreSQL, Flyway, Docker, JUnit e
 Testcontainers.
 
-## Como rodar
+## Desenvolvimento
 
-Requer JDK 21 e Docker. Rode os comandos dentro de `api`. No Windows, use `.\mvnw.cmd` no lugar de `./mvnw`.
-
-Copie `.env.example` para `.env` e preencha o segredo do token e os dados do administrador. A API não sobe sem
-eles.
+Requer JDK 21, o banco ligado e o `.env` preenchido ([README principal](../README.md)). No Windows, use
+`.\mvnw.cmd` no lugar de `./mvnw`.
 
 ```
-docker compose up -d
 ./mvnw spring-boot:run
 ```
 
-A API fica em http://localhost:8080.
+A API fica em http://localhost:8080, e a documentação interativa em http://localhost:8080/swagger-ui.html. Para
+testar as rotas protegidas, use o token de `POST /login` no botão Authorize.
 
 Testes (usam um banco temporário no Docker):
 

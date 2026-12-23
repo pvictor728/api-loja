@@ -16,22 +16,22 @@ Interface da [Loja](https://github.com/pvictor728/loja), com dados da [API](../a
 O token fica no `sessionStorage` e é enviado só para a API. A sessão dura até o token vencer (1 hora) ou a aba
 ser fechada.
 
-## Como rodar
+## Desenvolvimento
 
-Requer Node.js 24 e a [API](../api/README.md#como-rodar) ligada em http://localhost:8080. Dentro de `web`:
+Requer Node.js 24 e a [API](../api/README.md#desenvolvimento) ligada.
 
 ```
 npm install
 npm start
 ```
 
-A aplicação fica em http://localhost:4200. Em desenvolvimento, as chamadas a `/api` são repassadas para a API
-(`proxy.conf.json`).
-
-Para comprar, é preciso ter um usuário de comprador, criado pelo administrador com `POST /usuarios`.
+A interface fica em http://localhost:4200. As chamadas a `/api` vão para a API pelo `proxy.conf.json`; no Docker,
+pelo `nginx.conf`.
 
 Testes:
 
 ```
 npm test
 ```
+
+Para comprar, é preciso um usuário de comprador, criado pelo administrador com `POST /usuarios`.

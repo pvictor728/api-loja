@@ -150,6 +150,15 @@ class SegurancaApiTest {
     }
 
     @Test
+    void abreADocumentacaoSemLogin() throws Exception {
+        mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/compras'].post").exists())
+                .andExpect(jsonPath("$.components.securitySchemes.token.scheme").value("bearer"));
+    }
+
+    @Test
     void exigeLoginNasOutrasRotas() throws Exception {
         for (String rota : List.of(
                 "/compradores", "/compradores/" + BRUNO, "/compradores/" + BRUNO + "/compras", "/compras/1",
